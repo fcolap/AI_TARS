@@ -1,0 +1,25 @@
+# AI_TARS — Python dependencies
+# Target platform: NVIDIA Jetson Orin Nano Super (JetPack / Ubuntu, Python 3.10)
+#
+# NOTE: torch must be installed from NVIDIA's Jetson wheel index, NOT from PyPI.
+# See https://developer.nvidia.com/embedded/downloads for the JetPack-matched build.
+
+# ---- aiTars.py : voice assistant ----
+faster-whisper>=1.0.0        # speech-to-text (CTranslate2 backend, INT8 on CPU)
+sentence-transformers>=2.2   # all-MiniLM-L6-v2 embeddings for RAG
+faiss-cpu>=1.7.4             # vector index for semantic retrieval
+pvporcupine>=3.0.0           # "Hey TARS" wake-word detection
+sounddevice>=0.4.6           # low-latency microphone capture
+numpy>=1.24                  # RMS silence detection, PCM buffers
+requests>=2.31               # streaming HTTP client for the llama.cpp server
+
+# ---- movimentoTars.py : locomotion ----
+Adafruit-Blinka>=8.20        # CircuitPython hardware abstraction on Jetson
+adafruit-circuitpython-servokit>=1.3.15   # PCA9685 servo driver
+adafruit-circuitpython-pca9685>=3.4.10
+evdev>=1.6.1                 # PlayStation 5 DualSense input events
+
+# ---- External, not pip-installable ----
+# llama.cpp   — built from source with CUDA support   https://github.com/ggerganov/llama.cpp
+# Piper TTS   — built from source                     https://github.com/rhasspy/piper
+# alsa-utils  — provides `aplay` for audio playback   (apt install alsa-utils)

@@ -1,0 +1,45 @@
+# ---- Secrets ----
+.env
+*.ppn                      # Porcupine keyword files are account-bound
+secrets.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+assistant-env/
+env/
+
+# ---- Models (too large for git; download separately) ----
+*.gguf
+*.onnx
+*.onnx.json
+*.bin
+*.safetensors
+models/
+
+# ---- KiCad noise ----
+*-backups/
+fp-info-cache
+*.kicad_prl
+*-bak
+*.kicad_pcb-bak
+_autosave-*
+
+# ---- CAD / slicer working files ----
+*.f3d
+*.f3z
+*.gcode
+*.3mf
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
