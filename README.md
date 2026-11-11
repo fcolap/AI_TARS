@@ -80,30 +80,11 @@ That second point was the actual goal of the project. Talking to an LLM through 
 
 The robot runs three programs at once, launched by a single shell script. They are deliberately independent: the motion loop must stay responsive at 200 Hz regardless of what the language model is doing.
 
-```mermaid
-flowchart TB
-    subgraph BOOT[" unificatore.sh — orchestrator "]
-        direction LR
-        A1[Kill stale processes<br/>Clear CUDA cache] --> A2[Start llama.cpp server<br/>port 5000] --> A3[Wait 10 s for model load] --> A4[Start aiTars.py<br/>+ movimentoTars.py]
-    end
+<div align="center">
+<img src="docs/images/architecture.svg" alt="System architecture: orchestrator, conversation pipeline and locomotion loop" width="100%">
+</div>
 
-    BOOT --> AI
-    BOOT --> MOVE
-
-    subgraph AI[" aiTars.py — conversation "]
-        direction TB
-        B1[Microphone] --> B2[Porcupine<br/>wake word 'Hey TARS'] --> B3[Record until silence] --> B4[faster-whisper<br/>speech to text] --> B5[FAISS retrieval<br/>top-3 persona docs] --> B6[llama.cpp<br/>Gemma 2 2B, streaming] --> B7[Piper TTS<br/>streaming] --> B8[Speaker]
-    end
-
-    subgraph MOVE[" movimentoTars.py — locomotion "]
-        direction TB
-        C1[DualSense controller] --> C2[evdev event drain] --> C3[Normalise · deadzone · clamp] --> C4[Linear-interpolation smoothing] --> C5[PCA9685 over I²C] --> C6[3 × servos]
-    end
-
-    style AI fill:#0d1117,stroke:#76B900,color:#c9d1d9
-    style MOVE fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
-    style BOOT fill:#0d1117,stroke:#8b949e,color:#c9d1d9
-```
+<sub>Diagram source: <a href="docs/diagrams/architecture.mmd"><code>docs/diagrams/architecture.mmd</code></a> (Mermaid)</sub>
 
 | Program | Job |
 |---|---|
