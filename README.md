@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/cover.jpg" alt="AI_TARS" width="100%">
+<img src="docs/images/hero.jpg" alt="AI_TARS, the finished robot, with its screen showing the AI stack starting up" width="100%">
 
 # AI_TARS
 
@@ -31,6 +31,7 @@
 - [The motion system](#the-motion-system)
 - [Hardware](#hardware)
 - [Mechanical design and manufacturing](#mechanical-design-and-manufacturing)
+- [From prototype to final robot](#from-prototype-to-final-robot)
 - [Engineering problems and how I solved them](#engineering-problems-and-how-i-solved-them)
 - [Repository structure](#repository-structure)
 - [Running it](#running-it)
@@ -50,10 +51,9 @@ AI_TARS is a 30 cm autonomous robot inspired by TARS from Christopher Nolan's *I
 That second point was the actual goal of the project. Talking to an LLM through a text box on a flat screen is a solved, and slightly boring, interaction. Talking to a physical object that answers you is a different experience, and building one forced me to solve the real engineering constraint behind on-device AI: **how do you fit a language model, a speech recogniser and a speech synthesiser into 8 GB of shared memory and still answer fast enough that it feels like a conversation?**
 
 <div align="center">
-<img src="docs/images/tars-complete.jpg" alt="TARS assembled" width="49%">
-<img src="docs/images/tars-screen.jpg" alt="TARS display showing a live conversation" width="49%">
+<img src="docs/images/final-pair.jpg" alt="The finished robot, and a close-up of its screen" width="100%">
 <br>
-<em>Left: the finished robot. Right: a 9.7" iPad used as a network display, mirroring the conversation in real time.</em>
+<em>Left: the finished robot. Right: the 9.7" iPad that works as its screen over the local network, here showing the AI stack coming up: <code>llama.cpp</code> server listening, assistant waiting for "Hey TARS".</em>
 </div>
 
 ---
@@ -91,6 +91,11 @@ The robot runs three programs at once, launched by a single shell script. They a
 | [`src/unificatore.sh`](src/unificatore.sh) | Boots everything in the right order in separate terminals, supervises the three processes, and tears them all down cleanly on `Ctrl+C` |
 | [`src/aiTars.py`](src/aiTars.py) | The whole voice assistant: wake word, recording, transcription, retrieval, LLM inference, speech synthesis |
 | [`src/movimentoTars.py`](src/movimentoTars.py) | Reads the game controller and drives the three servos through the PCA9685 |
+
+<div align="center">
+<img src="docs/images/tars-gui.png" alt="The Jetson desktop with three terminals: launcher, llama.cpp server, assistant" width="440">
+<br><em>The same screen the iPad shows in the photos: launcher on top, the <code>llama.cpp</code> server listening on port 5000 in the middle, the assistant waiting for its wake word at the bottom. The top bar reads <code>MAXN SUPER</code>, the Jetson's maximum-performance power mode. This capture is from an earlier build, when the launcher was still called <code>start_tars.sh</code> and only started the AI side.</em>
+</div>
 
 ---
 
@@ -175,7 +180,7 @@ Tensor cores are specialised matrix multiply-accumulate units. Neural network in
 ## The motion system
 
 <div align="center">
-<img src="docs/images/walk-1.jpg" width="24%"><img src="docs/images/walk-2.jpg" width="24%"><img src="docs/images/walk-3.jpg" width="24%"><img src="docs/images/walk-4.jpg" width="24%">
+<img alt="Walking sequence, frame 1 of 4" src="docs/images/walk-1.jpg" width="24%"><img alt="Walking sequence, frame 2 of 4" src="docs/images/walk-2.jpg" width="24%"><img alt="Walking sequence, frame 3 of 4" src="docs/images/walk-3.jpg" width="24%"><img alt="Walking sequence, frame 4 of 4" src="docs/images/walk-4.jpg" width="24%">
 <br><em>One full step, in four frames.</em>
 </div>
 
@@ -184,8 +189,8 @@ Tensor cores are specialised matrix multiply-accumulate units. Neural network in
 TARS is three slabs: a heavy central body and two light legs, joined by steel rods running to servos inside the body. With that geometry there are exactly two ways to move forward, and **both require the vertical distance between the legs and the central section to change during the step.** If the height stays fixed, the robot either topples or simply undoes its own step on the return stroke — I confirmed this with a LEGO Technic + SPIKE prototype before committing to any CAD.
 
 <div align="center">
-<img src="docs/images/lego-prototype-1.jpg" width="42%">
-<img src="docs/images/lego-prototype-2.jpg" width="42%">
+<img alt="LEGO Technic and SPIKE gait prototype, front" src="docs/images/lego-prototype-1.jpg" width="42%">
+<img alt="LEGO Technic and SPIKE gait prototype, mid-step" src="docs/images/lego-prototype-2.jpg" width="42%">
 <br><em>The LEGO Technic / SPIKE mock-up used to validate the gait before modelling anything.</em>
 </div>
 
@@ -200,9 +205,8 @@ I chose this over the mirror-image alternative (leading with the legs) because a
 ### The lift mechanism
 
 <div align="center">
-<img src="docs/images/cad-movement-box.png" width="46%">
-<img src="docs/images/cad-rack-pinion.png" width="46%">
-<br><em>The Movement box, and the custom rack-and-pinion that raises it.</em>
+<img src="docs/images/anim-lift.gif" alt="Fusion 360 motion study of the lift mechanism" width="620">
+<br><em>The final robot with its front removed, as a Fusion 360 motion study: the lift servo turns the pinion, the rack drives the Movement box, and the legs rise and fall with it.</em>
 </div>
 
 Inside the central body sits the **Movement box**: a sub-assembly carrying the two leg servos, riding on printed dovetail slides, driven vertically by a **rack and pinion I modelled myself** — 16 teeth, both parts designed together as a matched pair rather than taken off the shelf.
@@ -212,7 +216,29 @@ Inside the central body sits the **Movement box**: a sub-assembly carrying the t
 
 One servo, one mechanism, both halves of the height change the gait requires.
 
+<div align="center">
+<img src="docs/images/cad-movement-box.png" alt="The Movement box CAD model" width="46%">
+<img src="docs/images/cad-rack-pinion.png" alt="The 16-tooth pinion on the rack" width="46%">
+<br><em>The Movement box, and the custom rack-and-pinion that raises it.</em>
+</div>
+
 The pinion is deliberately small in radius and thick in the tooth face. A larger pinion would give more rack travel per degree of servo rotation, but would demand proportionally more torque; testing showed the servo's 270° of travel already covers the full stroke needed, so the small-radius/high-torque-margin choice wins outright. The slides run at a **0.17 mm tolerance** — a tight fit that trades a little speed for a lot of precision, because backlash in this joint would show up directly as an unrepeatable gait.
+
+### Legs and collars
+
+Each leg is bolted to a steel rod, and the rod drops into a printed **collar**: a hollow cylinder with a rectangular bore cut exactly to the rod's section. The collar is screwed to the servo horn and carried by a support arch on the Movement box, which lets it rotate but not shift in any other direction. It also passes through a slot cut in the body's side wall, so it can ride up and down with the box.
+
+<div align="center">
+<img src="docs/images/anim-leg.gif" alt="A leg pivoting on its collar" width="40%">
+<img src="docs/images/anim-collar.gif" alt="The collar turning inside its support arch" width="55%">
+<br><em>Left: a leg pivoting on its collar. Right: inside the body, the servo horn turns the collar in its support arch, with the shaft running through the side-wall slot. Both are Fusion 360 motion studies of the final design.</em>
+<br><br>
+<img src="docs/images/collar-on-servo.jpg" alt="A printed collar test-fitted on a DS3235 servo" width="46%">
+<img src="docs/images/cad-collar.png" alt="The collar CAD model mounted on its servo" width="46%">
+<br><em>A printed collar test-fitted on a DS3235 servo (35 kg·cm), next to its CAD model.</em>
+</div>
+
+Putting all three motors inside the body is my main departure from the replica I used as a reference, which has its motors in the legs: this way the mass stays centred, and no cable ever has to run through a rotating joint.
 
 ### The control loop
 
@@ -273,9 +299,9 @@ Because **a servo fed directly from a discharging battery gets weaker as the bat
 ## Mechanical design and manufacturing
 
 <div align="center">
-<img src="docs/images/cad-central-section.png" width="31%">
-<img src="docs/images/cad-main-body.png" width="31%">
-<img src="docs/images/cad-faceplate.png" width="31%">
+<img alt="CAD model of the central section" src="docs/images/cad-central-section.png" width="31%">
+<img alt="CAD model of the main body" src="docs/images/cad-main-body.png" width="31%">
+<img alt="CAD model of the faceplate" src="docs/images/cad-faceplate.png" width="31%">
 <br><em>Central section, main body, faceplate — all modelled from scratch in Fusion 360.</em>
 </div>
 
@@ -292,7 +318,7 @@ Print settings were chosen for stiffness, because a flexing chassis destroys a g
 ### Heat-set threaded inserts
 
 <div align="center">
-<img src="docs/images/heat-set-inserts.jpg" width="38%">
+<img alt="A brass heat-set threaded insert" src="docs/images/heat-set-inserts.jpg" width="38%">
 </div>
 
 Nearly every screwed joint in the robot lands in a brass **heat-set insert** rather than tapped plastic. A screw threading directly into printed PLA or PETG survives maybe two or three assembly cycles before the thread strips. An insert, pressed in with a soldering iron set ~20 °C above the material's print temperature into a deliberately undersized hole, melts the surrounding plastic and fuses into the part — giving a metal thread that can be assembled and disassembled indefinitely. The CAD has to be drawn for it: hole diameters follow the manufacturer's insert-specific guidelines.
@@ -301,13 +327,64 @@ Nearly every screwed joint in the robot lands in a brass **heat-set insert** rat
 
 Almost everything is bolted rather than bonded. This was a maintainability decision made early and never regretted: when a part turns out to be wrong — and on this project many did — I replace *that part*, not the entire sub-assembly it was glued into. Glue is reserved for prototyping and for parts that were designed as one body but split in two purely to avoid support material.
 
+> **The thing nobody tells you about CAD:** the numbers in the model are never the numbers that come out of the printer. Humidity, filament moisture, machine tolerance, bed adhesion and calibration all shift the result. The rack pinion took **seven printed revisions**, adjusting internal dimensions each time — insert seat, screw clearance, tooth engagement — before the physical part behaved like the model on screen. Iteration isn't a sign that the design was wrong; it *is* the design process.
+
+---
+
+## From prototype to final robot
+
 <div align="center">
-<img src="docs/images/first-prints.jpg" width="46%">
-<img src="docs/images/second-prints.jpg" width="46%">
-<br><em>Early prints, and the second generation.</em>
+<img src="docs/images/evolution-two-tars.png" alt="The prototype and the final robot side by side" width="80%">
+<br><em>The prototype (left) and the final robot (right).</em>
 </div>
 
-> **The thing nobody tells you about CAD:** the numbers in the model are never the numbers that come out of the printer. Humidity, filament moisture, machine tolerance, bed adhesion and calibration all shift the result. The rack pinion took **seven printed revisions**, adjusting internal dimensions each time — insert seat, screw clearance, tooth engagement — before the physical part behaved like the model on screen. Iteration isn't a sign that the design was wrong; it *is* the design process.
+The robot on this page is the second TARS. The first one carried the project from February to September 2025 as a working prototype: it proved the gait, the internal layout, the mechanisms and the screen. Then the Jetson and a 3S 2200 mAh battery big enough to run it had to go inside, and there was simply no room. So I scaled the whole robot by 150%, which in practice meant redesigning it: every mechanism stayed, but each one had to be re-engineered, because weight and loads grow much faster than the dimensions do.
+
+### The prototype
+
+<div align="center">
+<img src="docs/images/proto-build.jpg" alt="Building the prototype: first printed parts, the Movement box with servos and rack, and the box installed in the body" width="100%">
+<br><em>Building the prototype: the first printed parts (servo mounts, pinions, test racks), its Movement box with servos and rack, and the box installed in the body.</em>
+</div>
+
+### Same architecture, 150% larger
+
+<table>
+<tr><th width="50%">Prototype</th><th width="50%">Final</th></tr>
+<tr>
+<td align="center"><img src="docs/images/proto-perspective.png" alt="Prototype interior, perspective view"></td>
+<td align="center"><img src="docs/images/final-perspective.png" alt="Final robot interior, perspective view"></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/proto-top.png" alt="Prototype interior, top view"></td>
+<td align="center"><img src="docs/images/final-top.png" alt="Final robot interior, top view"></td>
+</tr>
+</table>
+
+<sub>The views are not to scale: each one fills its cell. The front views at the top of this section show the real size difference.</sub>
+
+The layout never changed: lift servo and rack in the centre, the two leg servos on the Movement box, a leg on either side. What changed is everything that has to carry load.
+
+### What had to be re-engineered
+
+<table>
+<tr><th>Change</th><th width="32%">Prototype</th><th width="32%">Final</th></tr>
+<tr>
+<td><b>Slides</b><br><br>The trapezoidal profile and its negative were complex and too fragile for a much heavier Movement box. They became two simple triangles, the upper one locking the other's movement on the Z axis. Simpler <i>and</i> stronger.</td>
+<td align="center"><img src="docs/images/slides-before.png" alt="Prototype slide profile"></td>
+<td align="center"><img src="docs/images/slides-after.png" alt="Final triangular slide profile"></td>
+</tr>
+<tr>
+<td><b>Collars and support arches</b><br><br>At the small scale the collar was short enough to carry itself. At 150% it cantilevered, so the Movement box gained arches that let it rotate but not move. The collar itself went from 1 heat-set insert to 4 on the rod side, and from 1 to 2 on the servo-horn side.</td>
+<td align="center"><img src="docs/images/arch-before.png" alt="Prototype collar without support arch"></td>
+<td align="center"><img src="docs/images/arch-after.png" alt="Final collar with support arch and extra inserts"></td>
+</tr>
+<tr>
+<td><b>Rack and pinion</b><br><br>Same ratio, much thicker teeth. The original was simply too small to lift a 30 cm robot.</td>
+<td align="center"><img src="docs/images/rack-before.png" alt="Prototype Movement box with the original rack and pinion"></td>
+<td align="center"><img src="docs/images/rack-after.png" alt="Final, thicker pinion on the new rack"></td>
+</tr>
+</table>
 
 ---
 
@@ -328,23 +405,10 @@ Almost everything is bolted rather than bonded. This was a maintainability decis
 
 **What I did with the Pi anyway:** I wrote and debugged the entire motion program on the Raspberry Pi first, deliberately. It's cheaper to destroy. Only once the servo control was proven did I port it to the Jetson and add the AI layer — which meant that when something broke on the Jetson, I knew it wasn't the motion code.
 
-</details>
-
-<details open>
-<summary><b>Scaling the whole robot by 150% — and what broke</b></summary>
-
-<br>
-
-<div align="center"><img src="docs/images/raspberry-mount.jpg" width="45%"></div>
-
-The first TARS, which carried the project from February to September 2025, was substantially smaller. Then the Jetson and a battery large enough to run it arrived, and neither fit. I scaled the entire robot by 150% — which in practice meant redesigning it, keeping the mechanisms but re-engineering every one of them for loads that had grown much faster than the dimensions:
-
-- **The slides** were now too weak for a much heavier Movement box. I replaced a complex, fragile trapezoidal profile with two simple triangles, where the upper one constrains the lower one's Z-axis travel. Simpler *and* stronger.
-- **The collars** (the cylinders joining the steel leg rods to the servo horns) went from 1 heat-set insert to 4 on the rod side and from 1 to 2 on the servo-horn side. At the original scale one screw was enough; at 150% it was a hinge waiting to happen.
-- **Support arches** were added to carry the collars, which were now long enough to cantilever badly.
-- **Rack and pinion** kept the same ratio but gained substantial tooth-face thickness. The original was simply too small to lift a 30 cm robot.
-
-<div align="center"><img src="docs/images/cad-collar.png" width="40%"></div>
+<div align="center">
+<img src="docs/images/raspberry-mount.jpg" alt="The Raspberry Pi 5 on its printed mount" width="45%">
+<br><em>The Raspberry Pi 5 on the printed mount I designed for it, during motion development.</em>
+</div>
 
 </details>
 
@@ -389,7 +453,8 @@ AI_TARS/
 │   │   └── prototype/       # First-generation smaller robot
 │   └── electronics/         # KiCad schematic
 ├── docs/
-│   ├── images/              # Photos, CAD renders, diagrams
+│   ├── images/              # Photos, CAD renders, motion studies, diagrams
+│   ├── diagrams/            # Mermaid source of the architecture diagram
 │   └── AI_TARS_thesis_IT.pdf # Full 70-page written thesis (Italian, LaTeX)
 ├── requirements.txt
 └── README.md
