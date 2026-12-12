@@ -556,7 +556,7 @@ This project ran for ten months and most of what I got out of it wasn't in the s
 
 <div align="center">
 
-**Federico Colapicchioni** · [github.com/fcolapicchioni](https://github.com/fcolapicchioni)
+**Federico Colapicchioni** · [github.com/fcolap](https://github.com/fcolap)
 
 *"Everybody good? Plenty of slaves for my robot colony?"*
 
